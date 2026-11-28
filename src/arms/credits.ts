@@ -1,5 +1,6 @@
 /**
- * Whose work Arms draws with, in one place, for the site's footer and its credits. The lions
+ * Whose work Arms draws with, in one place, for the site's footer (ArmsPage.astro, on every
+ * page) and the credits on the guide's front page. The lions
  * are Sodacan's, under CC BY-SA 3.0: that licence asks for the author's name, a link to the
  * licence and a note of changes wherever a lion is shown or saved, and asks that pictures
  * made with one are shared on the same terms. The renderer writes that credit into every
@@ -49,7 +50,3 @@ export const artCredits: readonly ArtCredit[] = [
     source: 'https://fontawesome.com',
   },
 ];
-
-/** The footer's line of credit for the pictures, in words. */
-export const footerCredit =
-  'Lions by Sodacan (CC BY-SA 3.0) and eagles by Madboy74 and after A. C. Fox-Davies (public domain), from Wikimedia Commons, recoloured. Arms with a lion in them carry the lion’s licence: credit Sodacan and share them on the same terms.';

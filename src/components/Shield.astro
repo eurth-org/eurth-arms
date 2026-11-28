@@ -1,0 +1,46 @@
+---
+// Arms drawn from a blazon, as a picture: one of the figure files the build writes. `size`
+// says where it stands, because a shield is taller than it is wide and would fill a frame
+// made for a wide picture: a little room around it reads better.
+import type { Shape } from '../arms/model';
+import { allFigures, figureAlt, figureFile, figureSrc, HEIGHT, WIDTH } from '../lib/figures';
+
+const known = new Set(allFigures().map((figure) => figureFile(figure.blazon, figure.shape)));
+
+interface Props {
+  blazon: string;
+  shape?: Shape;
+  /** Where it stands: a page's head, a tile, a figure in the text, a glossary card. */
+  size?: 'head' | 'tile' | 'figure' | 'term';
+  /** Loaded at once, for the first pictures on a page; the rest load as they come into view. */
+  eager?: boolean;
+}
+
+const { blazon, shape = 'heater', size = 'figure', eager = false } = Astro.props;
+// Only the figures the content names are written as files: a picture of anything else would be a broken one.
+if (!known.has(figureFile(blazon, shape))) throw new Error(`No figure file is made for "${blazon}" on a ${shape}: use arms that the guide, the glossary or the templates show.`);
+---
+
+<img class={size} src={figureSrc(blazon, shape)} alt={figureAlt(blazon, shape)} width={WIDTH} height={HEIGHT} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+
+<style>
+  /* The shared frames set a picture to the frame's full width; a shield takes less. */
+  img.head {
+    width: 62%;
+    margin: var(--space-6) auto;
+  }
+
+  img.tile {
+    width: 52%;
+    margin: var(--space-4) auto;
+  }
+
+  img.figure {
+    width: 84%;
+    margin: var(--space-3) auto;
+  }
+
+  img.term {
+    width: 100%;
+  }
+</style>

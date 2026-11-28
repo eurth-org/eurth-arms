@@ -1,0 +1,33 @@
+---
+// Every page of Arms: the suite's Page, with the two things that are the same on all of them.
+// The mark in front of the name (a heater shield carrying the Eurth yurt), and this tool's own
+// lines of the footer's "With thanks": whose drawings the lions and eagles are. The lions'
+// licence asks for that credit wherever a lion is shown, so it stands on every page.
+import { ref } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faDove, faFlag, faPaw } from '@fortawesome/free-solid-svg-icons';
+import type { ComponentProps } from 'astro/types';
+import { site } from '../../eurth.config.mjs';
+import { artCredits } from '../arms/credits';
+import mark from '../assets/mark.svg?raw';
+
+type Props = Omit<ComponentProps<typeof Page>, 'site'>;
+
+const out = (url: string): string => ref(url, site.host);
+const [lions, displayed, rising] = artCredits;
+---
+
+<Page site={site} {...Astro.props}>
+  <Fragment slot="mark" set:html={mark} />
+  <slot />
+  <ThanksItem slot="thanks" icon={faPaw}>
+    The lions are by <a href={out(lions!.source)}>{lions!.author}</a>, from Wikimedia Commons, under <a href={out(lions!.licenceUrl)}>{lions!.licence}</a>, recoloured here.
+    Arms with a lion in them carry the lion's licence: credit Sodacan and share them on the same terms.
+  </ThanksItem>
+  <ThanksItem slot="thanks" icon={faDove}>
+    The eagles are from Wikimedia Commons and in the public domain: <a href={out(displayed!.source)}>displayed</a> by Madboy74, and <a href={out(rising!.source)}>rising</a> after
+    A. C. Fox-Davies, <cite>A Complete Guide to Heraldry</cite> (1909).
+  </ThanksItem>
+  <ThanksItem slot="thanks" icon={faFlag}>Arms is the sister tool of <a href={out('https://flag.eurth.org')} data-same-tab>Flagwright</a>, Eurth's flag maker, and takes after it.</ThanksItem>
+</Page>

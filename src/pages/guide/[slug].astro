@@ -2,11 +2,17 @@
 // One page of the guide: the text, its figures, its sources and the day it was last brought
 // up to date. Search engines get the breadcrumb and the article's date as structured data.
 import { article, ref } from '@eurth/style/build';
-import Page from '@eurth/style/components/Page.astro';
+import Line from '@eurth/style/components/Line.astro';
+import Note from '@eurth/style/components/Note.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import Toc from '@eurth/style/components/Toc.astro';
+import { lineArrowLeft, lineArrowRight, lineEdit } from '@eurth/style/line';
 import { site } from '../../../eurth.config.mjs';
+import ArmsPage from '../../components/ArmsPage.astro';
 import Figures from '../../components/Figures.astro';
 import Inline from '../../components/Inline.astro';
-import { guidePages, longDate, type GuidePage } from '../../lib/guide';
+import Shield from '../../components/Shield.astro';
+import { guidePages, type GuidePage } from '../../lib/guide';
 
 export function getStaticPaths() {
   return guidePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -16,11 +22,17 @@ const { page } = Astro.props as { page: GuidePage };
 const path = `/guide/${page.slug}/`;
 const at = guidePages.findIndex((other) => other.slug === page.slug);
 const [before, after] = [guidePages[at - 1], guidePages[at + 1]];
-const firstFigures = page.blocks.findIndex((block) => block.type === 'figures');
+// The first paragraph is the page's lead, in its head; the rest is the text.
+const [opening, ...rest] = page.blocks;
+const lead = opening?.type === 'paragraph' ? opening : undefined;
+const blocks = lead ? rest : page.blocks;
+const firstFigures = blocks.findIndex((block) => block.type === 'figures');
+const figures = page.blocks.flatMap((block) => (block.type === 'figures' ? block.items : []));
+const art = figures.at(-1);
+const sections = [...blocks.flatMap((block) => (block.type === 'heading' && block.level === 2 ? [{ id: block.id, label: block.text }] : [])), { id: 'sources', label: 'Sources' }];
 ---
 
-<Page
-  site={site}
+<ArmsPage
   title={page.title}
   description={page.description}
   crumbs={[
@@ -29,63 +41,74 @@ const firstFigures = page.blocks.findIndex((block) => block.type === 'figures');
   ]}
   jsonld={[article(site, { headline: page.title, path, description: page.description, updated: page.updated })]}
 >
-  <article class="eu-prose">
-    <p class="eu-kicker"><a href="/guide/">Guide</a>, part {page.order} of {guidePages.length}</p>
-    <h1>{page.title}</h1>
-    {
-      page.blocks.map((block, i) =>
-        block.type === 'heading' && block.level === 2 ? (
-          <h2 id={block.id}>{block.text}</h2>
-        ) : block.type === 'heading' ? (
-          <h3 id={block.id}>{block.text}</h3>
-        ) : block.type === 'paragraph' ? (
-          <p class:list={{ 'eu-lead': i === 0 }}>
-            <Inline nodes={block.children} host={site.host} />
-          </p>
-        ) : block.type === 'list' && block.ordered ? (
-          <ol>
-            {block.items.map((item) => (
-              <li>
-                <Inline nodes={item} host={site.host} />
-              </li>
-            ))}
-          </ol>
-        ) : block.type === 'list' ? (
-          <ul>
-            {block.items.map((item) => (
-              <li>
-                <Inline nodes={item} host={site.host} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Figures items={block.items} eager={i === firstFigures} />
-        )
-      )
-    }
+  <PageHead site={site} kicker="Guide" title={page.title} updated={page.updated}>
+    {lead && <Fragment slot="lead"><Inline nodes={lead.children} host={site.host} /></Fragment>}
+    <span>Part {page.order} of {guidePages.length} of the <a href="/guide/">guide</a></span>
+    {art && <Shield slot="art" blazon={art.blazon} shape={art.shape} size="head" eager />}
+  </PageHead>
 
-    <h2 id="sources">Sources</h2>
-    <ul>
+  <div class="eu-article">
+    <article class="eu-prose">
       {
-        page.sources.map((source) => (
-          <li>
-            {source.author}, {source.url ? <a href={ref(source.url, site.host)}><cite>{source.title}</cite></a> : <cite>{source.title}</cite>} ({source.year}).
-          </li>
-        ))
+        blocks.map((block, i) =>
+          block.type === 'heading' && block.level === 2 ? (
+            <h2 id={block.id}>{block.text}</h2>
+          ) : block.type === 'heading' ? (
+            <h3 id={block.id}>{block.text}</h3>
+          ) : block.type === 'paragraph' ? (
+            <p>
+              <Inline nodes={block.children} host={site.host} />
+            </p>
+          ) : block.type === 'list' && block.ordered ? (
+            <ol>
+              {block.items.map((item) => (
+                <li>
+                  <Inline nodes={item} host={site.host} />
+                </li>
+              ))}
+            </ol>
+          ) : block.type === 'list' ? (
+            <ul>
+              {block.items.map((item) => (
+                <li>
+                  <Inline nodes={item} host={site.host} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <Figures items={block.items} eager={i === firstFigures} />
+              {i === firstFigures && <Note>Every picture in this guide opens in the maker, so you can change it and see for yourself.</Note>}
+            </>
+          )
+        )
       }
-    </ul>
-    <p class="eu-muted">Last updated <time datetime={page.updated}>{longDate(page.updated)}</time>.</p>
 
-    <nav class="eu-row turn" aria-label="More of the guide">
-      {before && <a class="eu-btn" href={`/guide/${before.slug}/`}>Before: {before.title}</a>}
-      {after && <a class="eu-btn" href={`/guide/${after.slug}/`}>Next: {after.title}</a>}
-      <a class="eu-btn eu-btn--primary" href="/">Open the maker</a>
-    </nav>
-  </article>
-</Page>
+      <h2 id="sources">Sources</h2>
+      <ul>
+        {
+          page.sources.map((source) => (
+            <li>
+              {source.author}, {source.url ? <a href={ref(source.url, site.host)}><cite>{source.title}</cite></a> : <cite>{source.title}</cite>} ({source.year}).
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+    <Toc items={sections} />
+  </div>
 
-<style>
-  .turn {
-    margin-top: var(--space-8);
-  }
-</style>
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>{after ? `Next: ${after.title}` : 'That is the whole guide'}</h2>
+      <p>
+        {after ? after.description : 'Eight parts, and you can read any coat of arms you meet. Words that slipped past are in the glossary.'}
+      </p>
+      <nav class="eu-row" aria-label="More of the guide">
+        {before && <a class="eu-btn" href={`/guide/${before.slug}/`}><Line icon={lineArrowLeft} /> Part {before.order}</a>}
+        {after ? <a class="eu-btn" href={`/guide/${after.slug}/`}>Part {after.order} <Line icon={lineArrowRight} /></a> : <a class="eu-btn" href="/glossary/">The glossary <Line icon={lineArrowRight} /></a>}
+      </nav>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the maker</a>
+  </div>
+</ArmsPage>

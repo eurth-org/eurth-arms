@@ -4,12 +4,12 @@
 
 Arms is a coat-of-arms maker that follows the rules of heraldry: it draws the shield, writes the blazon, reads a blazon you type, and tells you when you've put colour on colour. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, and will live at arms.eurth.org. It is the sister tool of [Flagwright](https://flag.eurth.org).
 
-Status: built, and waiting for its door. The engine, the maker, the guide, the glossary and the templates are written and tested; the last checks before launch are listed in the roadmap. What's next, what each stage added and what's not planned is in the [roadmap](roadmap.md).
+Status: built, checked against the handbook of `@eurth/style` 1.11, and waiting for its door. The engine, the maker, the guide, the glossary and the templates are written and tested; the last things to do before launch are listed in the roadmap. What's next, what each stage added and what's not planned is in the [roadmap](roadmap.md).
 
 ## How it works
 
 - Arms are data: a shield shape, a field, an ordinary, a chief, a bordure and up to three groups of charges. Everything else is a function of that data.
-- The engine in `src/arms/` is plain TypeScript with no browser or framework in it. One function draws arms as SVG text; one writes the blazon; one reads a blazon back. The site, when it is built, will use the same functions for the maker, the downloads, the template and guide pages and the tests.
+- The engine in `src/arms/` is plain TypeScript with no browser or framework in it. One function draws arms as SVG text; one writes the blazon; one reads a blazon back. The site uses the same functions for the maker, the downloads, the template and guide pages and the tests.
 - Nothing is stored. A design lives in its link, or in the Eurth profile file you save yourself.
 
 ## Where things live
@@ -32,6 +32,7 @@ Status: built, and waiting for its door. The engine, the maker, the guide, the g
 | Arms in plain words | `src/arms/describe.ts` |
 | Simple mode's presets, and Random | `src/arms/simple.ts`, `src/arms/random.ts` |
 | The link's compact form | `src/arms/link.ts` |
+| Arms as text: Markdown, plain text, wikitext, JSON | `src/arms/export.ts` |
 | The Eurth profile's `arms` section | `src/arms/profile.ts` |
 | The templates | `src/arms/templates.ts` |
 | Who drew what, for the footer | `src/arms/credits.ts` |
@@ -39,6 +40,9 @@ Status: built, and waiting for its door. The engine, the maker, the guide, the g
 | The maker: modes, history, link, typing a blazon, downloads, profile | `src/ui/Maker.svelte` |
 | Its parts: tincture swatches, one group of charges | `src/ui/Swatches.svelte`, `src/ui/GroupEditor.svelte` |
 | Reading the guide's Markdown; the figure files | `src/lib/guide.ts`, `src/lib/figures.ts` |
+| Every page's frame: the mark, and the footer's own lines of thanks | `src/components/ArmsPage.astro` |
+| A picture of arms on a written page; a row of them in the guide | `src/components/Shield.astro`, `src/components/Figures.astro` |
+| The mark: a heater shield carrying the Eurth yurt | `src/assets/mark.svg` |
 | Pages: maker, guide, glossary, templates, 404, figures | `src/pages/` |
 | What the tool is called and where it lives | `eurth.config.mjs` |
 | Tests | `tests/` |
@@ -48,6 +52,8 @@ Status: built, and waiting for its door. The engine, the maker, the guide, the g
 - **A modern charge:** a line in `src/arms/catalogue.ts` with its name, plural and Font Awesome icon, and the icon's import in `src/arms/modern.ts`. A test fails until both agree, and until the glossary and guide still read correctly.
 - **A beast, or an attitude:** see `art/commons/README.md`. Only public-domain art or art whose licence allows re-use and changes.
 - **A template:** add it to `src/arms/templates.ts` with its blazon. A test reads the blazon back and expects the same words, and expects the rule of tincture to be respected.
+- **A page:** start it from `src/components/ArmsPage.astro`, which carries the mark and the credits, and open it with the suite's `PageHead`. Its pictures are `Shield.astro`.
+- **A figure in the guide:** one line in an `arms` block: the blazon, a caption, then the shield if it isn't a heater, then `good` or `bad` where it is an example of either.
 - **A glossary term:** add it to `src/content/glossary.ts`, in any order. Figures are blazons, written exactly as the maker writes them.
 - **Anything in the model's lists** (shapes, lines, divisions, attitudes): add to the end, never the middle. Their order is part of the link format.
 
@@ -58,7 +64,8 @@ Astro 7 needs Node 22.23 or newer.
 ```bash
 npm install
 npm run dev      # dev server on http://localhost:4321
-npm run check    # Astro and TypeScript checks
+npm run check    # type checks of the pages (astro check) and the components (svelte-check)
+npm run images   # remakes the favicon, the home-screen icons and the sharing image from the mark (needs Google Chrome)
 npm run build    # static build into dist/, with the headers, the service worker and the figures
 npm test         # unit tests, and after a build the handbook's checks of the built site
 npm run preview  # the built site as Cloudflare serves it, on http://localhost:8787

@@ -2,11 +2,10 @@
 // The maker, and under it what search engines and newcomers both want: what it is, how to use
 // it, and answers to the usual questions (also given to search engines as structured data).
 import { faqPage, webApplication } from '@eurth/style/build';
-import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
-import { footerCredit } from '../arms/credits';
 import { templates } from '../arms/templates';
-import { figureAlt, figureSrc, HEIGHT, WIDTH } from '../lib/figures';
+import ArmsPage from '../components/ArmsPage.astro';
+import Shield from '../components/Shield.astro';
 import Maker from '../ui/Maker.svelte';
 
 const faq = [
@@ -20,7 +19,7 @@ const faq = [
 const shown = templates.slice(0, 6);
 ---
 
-<Page site={site} jsonld={[webApplication(site, { featureList: ['Six shield shapes', 'Divisions, ordinaries and lines of partition', 'Lions and eagles in fourteen attitudes', 'Rule of tincture check with one-click fixes', 'Blazon written and read', 'SVG, PNG and WebP downloads', 'Nation profile file'] }), faqPage(faq)]}>
+<ArmsPage jsonld={[webApplication(site, { featureList: ['Six shield shapes', 'Divisions, ordinaries and lines of partition', 'Lions and eagles in fourteen attitudes', 'Rule of tincture check with one-click fixes', 'Blazon written and read', 'SVG, PNG and WebP downloads', 'Nation profile file'] }), faqPage(faq)]}>
   <div class="eu-stack">
     <header class="eu-stack intro">
       <p class="eu-kicker">Coat-of-arms maker</p>
@@ -37,7 +36,7 @@ const shown = templates.slice(0, 6);
         <li>Choose a shield, then a field: one tincture, a division or a pattern.</li>
         <li>Add an ordinary and a charge, and give each its tincture. Every swatch carries its name.</li>
         <li>Watch the rule of tincture: if a colour lands on a colour, Arms says where, and offers a fix.</li>
-        <li>Copy the blazon, the link or the picture, or type a blazon of your own and see it drawn.</li>
+        <li>Copy the blazon, the link or the picture, export the arms as Markdown or wikitext, or type a blazon of your own and see it drawn.</li>
       </ol>
       <p>New to heraldry? The <a href="/guide/">guide</a> explains it in eight short parts, the <a href="/glossary/">glossary</a> has the words, and the <a href="/templates/">templates</a> give you somewhere to start.</p>
 
@@ -48,7 +47,7 @@ const shown = templates.slice(0, 6);
         shown.map((t) => (
           <li>
             <a href={`/templates/#${t.id}`}>
-              <img src={figureSrc(t.blazon, t.shape)} alt={figureAlt(t.blazon, t.shape)} width={WIDTH} height={HEIGHT} loading="lazy" decoding="async" />
+              <Shield blazon={t.blazon} shape={t.shape} size="term" />
               <span>{t.nation}</span>
             </a>
           </li>
@@ -70,9 +69,7 @@ const shown = templates.slice(0, 6);
       </dl>
     </section>
   </div>
-
-  <Fragment slot="inspirations">Arms is Flagwright's sister tool. {footerCredit}</Fragment>
-</Page>
+</ArmsPage>
 
 <style>
   .intro {
@@ -97,7 +94,7 @@ const shown = templates.slice(0, 6);
     font: var(--type-body-sm);
   }
 
-  .starts img {
+  .starts :global(img) {
     display: block;
     width: 100%;
     height: auto;

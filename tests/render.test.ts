@@ -3,7 +3,7 @@ import { beastCredits, beastIds, beasts } from '../src/arms/beasts';
 import { blazon } from '../src/arms/blazon';
 import { charges, pickable } from '../src/arms/catalogue';
 import { drawnArt } from '../src/arms/charges';
-import { artCredits, footerCredit } from '../src/arms/credits';
+import { artCredits } from '../src/arms/credits';
 import { describeArms } from '../src/arms/describe';
 import { dist, insidePolygon, distToPolygon } from '../src/arms/geometry';
 import { slotsOf } from '../src/arms/layout';
@@ -78,8 +78,7 @@ describe('the drawings', () => {
       expect(['CC BY-SA 3.0', 'Public domain'], id).toContain(credit.licence);
       if (credit.licence !== 'Public domain') expect(credit.licenceUrl, id).toMatch(/^https:\/\/creativecommons\.org\/licenses\//);
     }
-    expect(footerCredit).toContain('Sodacan');
-    expect(footerCredit).toContain('CC BY-SA 3.0');
+    expect(artCredits.find((c) => c.author === 'Sodacan')).toMatchObject({ what: 'Lions', licence: 'CC BY-SA 3.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' });
     expect(artCredits.map((c) => c.author)).toContain('Font Awesome Free');
   });
 });

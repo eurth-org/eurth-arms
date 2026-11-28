@@ -28,8 +28,8 @@ Pick one thing your nation would put on a shield. One. The river it grew up on, 
 The commonest mistake is to design by committee: a ship for the navy, a wheatsheaf for the farmers, a book for the university, a mountain for the north. That is a brochure. A [coat of arms](/glossary/#coat-of-arms) is closer to a signature. If your nation has four things to say, choose the one it would still be saying in five hundred years.
 
 ```arms
-Azure, a ship Or | One idea: a seafaring nation
-Azure, on a fess Or between three ships argent, three books gules | The committee's version: every ministry got something
+Azure, a ship Or | One idea: a seafaring nation | good
+Azure, on a fess Or between three ships argent, three books gules | The committee's version: every ministry got something | bad
 ```
 
 ## Keep it simple enough to draw from memory

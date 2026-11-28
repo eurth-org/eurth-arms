@@ -60,10 +60,11 @@ describe('the guide', () => {
       expect(blocks.length, `${page.name} figures`).toBeGreaterThanOrEqual(2);
       for (const block of blocks) {
         for (const line of block.split('\n').slice(1, -1)) {
-          const [text = '', caption = '', shape] = line.split('|').map((part) => part.trim());
+          const [text = '', caption = '', ...more] = line.split('|').map((part) => part.trim());
           expectCanonical(text, page.name);
           expect(caption.length, `${page.name}: a caption for "${text}"`).toBeGreaterThan(2);
-          if (shape !== undefined) expect(shapes, page.name).toContain(shape);
+          // After the caption: the shield if it isn't a heater, and "good" or "bad" for an example of either.
+          for (const part of more) expect([...shapes, 'good', 'bad'], page.name).toContain(part);
           figures++;
         }
       }

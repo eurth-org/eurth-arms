@@ -10,21 +10,49 @@
    *   - Simple mode shows four choices; Advanced adds lines, a chief and a bordure beside the
    *     ordinary, charges on the ordinary and the chief, and how charges lie.
    *   - The signature touch: a newly placed charge settles onto the shield with a small drop.
+   *   - The four steps are four cards, each under its numbered heading, one open at a time; the
+   *     rule of tincture has a card of its own under them.
+   *   - The result leaves in two cards, as in Governmint: "Save & share" (the share row and the
+   *     profile file) and "Export" (the arms as text, Markdown first). The picture's own
+   *     downloads sit with the picture.
    *   - Only tokens and eu- classes: no colour, font or spacing of its own. The tinctures are
    *     the tool's subject, so their paints are data (tinctures.ts).
    * The tool's own actions (Random, Simple and Advanced) sit in its own toolbar, not in the header.
    */
-  import { faCircleCheck, faCopy, faDice, faDownload, faPen, faRotateLeft, faRotateRight, faTrashCan, faTriangleExclamation, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+  import { faMarkdown, faWikipediaW } from '@fortawesome/free-brands-svg-icons';
+  import {
+    faCircleCheck,
+    faFeatherPointed,
+    faFileCode,
+    faFileExport,
+    faFileLines,
+    faGripLines,
+    faRotateLeft,
+    faRotateRight,
+    faScaleBalanced,
+    faShareNodes,
+    faShield,
+    faShieldHalved,
+    faStar,
+    faTableCellsLarge,
+    faTrashCan,
+    faWandMagicSparkles,
+  } from '@fortawesome/free-solid-svg-icons';
   import { createProfile, getSection, setNation, setSection, type EurthProfile } from '@eurth/profile';
   import ProfileButtons from '@eurth/profile/ProfileButtons.svelte';
-  import { PICTURE_SIZES, calm, copyText, decodeState, download, fileSlug, playTones, stateFromLocation, stateLink, stateToLocation, svgToPicture, toast } from '@eurth/style';
+  import { PICTURE_SIZES, calm, copyText, decodeState, download, fileSlug, pictureFilename, playTones, stateFromLocation, stateLink, stateToLocation, svgToPicture, toast } from '@eurth/style';
+  import ExportPanel, { type ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
   import Icon from '@eurth/style/components/Icon.svelte';
+  import Line from '@eurth/style/components/Line.svelte';
+  import RandomButton from '@eurth/style/components/RandomButton.svelte';
   import ShareButtons from '@eurth/style/components/ShareButtons.svelte';
+  import { lineAlert, lineClipboard, lineConfirm, lineConfirmCircle, lineDownloadOutline, lineEdit } from '@eurth/style/line';
   import { onMount } from 'svelte';
   import { loadBeast } from '../arms/beasts/lazy';
   import { blazon } from '../arms/blazon';
   import { checkTincture, fixAll, type Layer } from '../arms/check';
   import { describeArms } from '../arms/describe';
+  import { armsJson, armsMarkdown, armsText, armsWikitext } from '../arms/export';
   import { cleanName, compact, expand, openLink } from '../arms/link';
   import {
     cleanArms,
@@ -40,7 +68,7 @@
     type ChargeGroup,
     type Edge,
     type Field,
-    type Line,
+    type Line as Partition,
     type OrdinaryType,
     type Place,
     type Shape,
@@ -64,6 +92,7 @@
     { id: 'ordinary', name: 'Ordinary' },
     { id: 'charges', name: 'Charges' },
   ];
+  const stepIcons = { shield: faShieldHalved, field: faTableCellsLarge, ordinary: faGripLines, charges: faStar };
 
   let arms = $state.raw<Arms>(defaultArms());
   let name = $state('');
@@ -84,17 +113,28 @@
   const uri = (svg: string): string => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
   /** The picture as it is saved: still, and with its words. */
-  const svg = $derived((arrived, armsSvg(arms)));
+  const svg = $derived.by(() => (void arrived, armsSvg(arms)));
   /** The picture as it is shown: a new charge drops into place. */
-  const shown = $derived((arrived, uri(armsSvg(arms, { settle }))));
+  const shown = $derived.by(() => (void arrived, uri(armsSvg(arms, { settle }))));
   const text = $derived(blazon(arms));
   const description = $derived(describeArms(arms));
   const check = $derived(checkTincture(arms));
   const credits = $derived(creditsFor(arms).filter((credit) => credit.licence !== 'Public domain'));
-  const state = $derived({ ...compact(arms), ...(name.trim() ? { n: cleanName(name) } : {}) });
+  // (Not called "state": Svelte would read $state as a store of that name.)
+  const design = $derived({ ...compact(arms), ...(name.trim() ? { n: cleanName(name) } : {}) });
   // Before the page has loaded there is no address to read: the site's own, then.
-  const link = $derived(stateLink(state, { base: ready ? location.href.split('?')[0] : `${siteUrl}/` }));
+  const link = $derived(stateLink(design, { base: ready ? location.href.split('?')[0] : `${siteUrl}/` }));
   const title = $derived(name.trim() ? `The arms of ${name.trim()}` : 'A coat of arms');
+  /** Whether there is anything a roll, or starting again, would throw away. */
+  const changed = $derived(Object.keys(compact(arms)).length > 0);
+  /** The arms as text, for the Export card: Markdown first (the forum takes it). */
+  const told = $derived({ name, link });
+  const formats: ExportFormat[] = [
+    { id: 'markdown', label: 'Markdown', icon: faMarkdown, extension: 'md', type: 'text/markdown', help: 'For a post on the Eurth forum or a wiki: the blazon, what it means in plain words, and the parts as a table.', make: () => armsMarkdown(arms, told) },
+    { id: 'text', label: 'Blazon', icon: faFileLines, extension: 'txt', type: 'text/plain', help: 'The blazon and its description as plain text, for anywhere that takes nothing else.', make: () => armsText(arms, told) },
+    { id: 'wikitext', label: 'Wikitext', icon: faWikipediaW, extension: 'wiki', type: 'text/plain', help: 'For your nation’s page on IIWiki: a section with the blazon, the parts as a table, and room for what they stand for.', make: () => armsWikitext(arms, told) },
+    { id: 'json', label: 'JSON', icon: faFileCode, extension: 'json', type: 'application/json', help: 'For other tools and spreadsheets: the arms as data, with their link.', make: () => armsJson(arms, told) },
+  ];
 
   /** A change to the design. `dropped` names charges that are new, which settle into place. */
   function change(next: unknown, dropped: Place[] = []) {
@@ -147,7 +187,7 @@
 
   // The address bar follows the design, so the link can be copied from there too.
   $effect(() => {
-    const next = state;
+    const next = design;
     if (ready) stateToLocation(next);
   });
 
@@ -268,14 +308,16 @@
       }),
     ),
   );
-  const chargeThumbs = $derived(
-    (arrived,
-    Object.fromEntries(
+  const chargeThumbs = $derived.by(
+    () => (
+      void arrived,
+      Object.fromEntries(
       ['mullet', 'crescent', 'roundel', 'annulet', 'fleurDeLis', 'lion', 'eagle'].map((charge) => [
         charge,
         thumb({ shape: 'roundel', field: plain, charges: { charge, count: 1, tincture: plain.kind === 'plain' && ['or', 'argent', 'ermine', 'vair'].includes(plain.tincture) ? 'sable' : 'or' } }),
       ]),
-    )),
+      )
+    ),
   );
 
   // --- Typing a blazon ---
@@ -292,20 +334,29 @@
     toast(read.notes[0] ?? 'Drawn from your blazon.');
   }
 
+  let copied = $state(false);
   async function copyBlazon() {
-    toast((await copyText(text)) ? 'Blazon copied.' : "The browser wouldn't copy it. Select the blazon and copy it by hand.");
+    const ok = await copyText(text);
+    toast(ok ? 'Blazon copied.' : "The browser wouldn't copy it. Select the blazon and copy it by hand.");
+    if (!ok) return;
+    copied = true;
+    setTimeout(() => (copied = false), 2000);
   }
 
   // --- Taking it away ---
 
   const widths = [320, 640, 1280, 1920, 3840];
-  const fileName = (ending: string): string => `${fileSlug(name, 'arms')}-coat-of-arms.${ending}`;
+  const fileName = $derived(`${fileSlug(name, 'arms')}-coat-of-arms`);
 
   async function savePicture(type: 'image/png' | 'image/webp') {
     const shared = PICTURE_SIZES.find((s) => s.id === size);
     const width = shared?.width ?? Number(size);
     const height = shared?.height ?? Math.round(width * 1.2);
-    download(await svgToPicture(svg, { width, height, type }), fileName(type === 'image/png' ? 'png' : 'webp'));
+    const picture = await svgToPicture(svg, { width, height, type });
+    // A browser that can't make WebP hands back a PNG: the file is named for what it is.
+    const file = pictureFilename(fileName, picture, type);
+    download(picture, file.filename);
+    if (file.note) toast(file.note);
   }
 
   function loaded(next: EurthProfile) {
@@ -336,10 +387,10 @@
   const lineOptions = lines.map((line) => ({ id: line, name: names.line[line] }));
 </script>
 
-{#snippet lineSelect(id: string, label: string, value: Line, onpick: (line: Line) => void)}
+{#snippet lineSelect(id: string, label: string, value: Partition, onpick: (line: Partition) => void)}
   <label class="eu-field">
     <span class="eu-label">{label}</span>
-    <select class="eu-select" {id} {value} onchange={(e) => onpick(e.currentTarget.value as Line)}>
+    <select class="eu-select" {id} {value} onchange={(e) => onpick(e.currentTarget.value as Partition)}>
       {#each lineOptions as option (option.id)}<option value={option.id}>{option.name}</option>{/each}
     </select>
   </label>
@@ -353,14 +404,23 @@
 {/snippet}
 
 <div class="maker">
-  <form class="eu-card controls" onsubmit={(e) => e.preventDefault()}>
+  <form class="controls" onsubmit={(e) => e.preventDefault()}>
     <div class="eu-row">
-      <button type="button" class="eu-btn" data-click="tumble" onclick={() => change(randomArms(), ['field', 'ordinary', 'chief'])}><Icon icon={faDice} /> Random</button>
+      <RandomButton onrandom={() => change(randomArms(), ['field', 'ordinary', 'chief'])} guard={changed} what="coat of arms" tip="Random arms that keep the rule of tincture" />
       <button type="button" class="eu-btn" aria-pressed={!advanced} onclick={() => (advanced = false)}>Simple</button>
       <button type="button" class="eu-btn" aria-pressed={advanced} onclick={() => (advanced = true)}>Advanced</button>
       <button type="button" class="eu-btn eu-btn--icon" aria-label="Undo" data-tip="Undo" disabled={!past.length} onclick={undo}><Icon icon={faRotateLeft} /></button>
       <button type="button" class="eu-btn eu-btn--icon" aria-label="Redo" data-tip="Redo" disabled={!future.length} onclick={redo}><Icon icon={faRotateRight} /></button>
-      <button type="button" class="eu-btn eu-btn--icon" aria-label="Start again" data-tip="Start again" data-click="spin" onclick={() => (change(defaultArms()), toast('A fresh shield.'))}><Icon icon={faTrashCan} /></button>
+      <button
+        type="button"
+        class={['eu-btn', 'eu-btn--icon', changed && 'eu-btn--risky']}
+        aria-label="Start again"
+        data-tip={changed ? 'Start again: clears these arms' : 'Start again'}
+        data-click="spin"
+        onclick={() => (change(defaultArms()), toast('A fresh shield.'))}
+      >
+        <Icon icon={faTrashCan} />
+      </button>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Steps" tabindex="-1" onkeydown={tabKey}>
@@ -369,13 +429,14 @@
       {/each}
     </div>
 
-    <div class="panel" role="tabpanel" id="panel-shield" aria-labelledby="tab-shield" hidden={step !== 'shield'}>
+    <div class="eu-card panel" role="tabpanel" id="panel-shield" aria-labelledby="tab-shield" hidden={step !== 'shield'}>
+      <h2 class="eu-card-title"><span class="eu-step">1</span><Icon icon={stepIcons.shield} /> Shield</h2>
+      <p class="eu-help">The shield's shape is the artist's choice: a blazon never names it, so the same arms may be shown on any of these.</p>
       <div class="grid">
         {#each shapes as shape (shape)}
           {@render choice(arms.shape === shape, shapeThumbs[shape], names.shape[shape], () => change({ ...arms, shape: shape as Shape }))}
         {/each}
       </div>
-      <p class="eu-help">The shield's shape is the artist's choice: a blazon never names it, so the same arms may be shown on any of these.</p>
       <label class="eu-field">
         <span class="eu-label">Whose arms are these?</span>
         <input class="eu-input" value={name} oninput={(e) => (name = cleanName(e.currentTarget.value))} maxlength="60" autocomplete="off" placeholder="A nation, a house, a city" aria-describedby="name-help" />
@@ -383,7 +444,9 @@
       </label>
     </div>
 
-    <div class="panel" role="tabpanel" id="panel-field" aria-labelledby="tab-field" hidden={step !== 'field'}>
+    <div class="eu-card panel" role="tabpanel" id="panel-field" aria-labelledby="tab-field" hidden={step !== 'field'}>
+      <h2 class="eu-card-title"><span class="eu-step">2</span><Icon icon={stepIcons.field} /> Field</h2>
+      <p class="eu-help">The ground of the shield: one tincture, a division into two or three, or a pattern.</p>
       <div class="grid">
         {#each fieldPresets as p (p.id)}
           {@render choice(fieldPreset === p.id, fieldThumbs[p.id], p.name, () => change({ ...arms, field: withField(p.id, fieldTinctures) }))}
@@ -405,7 +468,9 @@
       {/if}
     </div>
 
-    <div class="panel" role="tabpanel" id="panel-ordinary" aria-labelledby="tab-ordinary" hidden={step !== 'ordinary'}>
+    <div class="eu-card panel" role="tabpanel" id="panel-ordinary" aria-labelledby="tab-ordinary" hidden={step !== 'ordinary'}>
+      <h2 class="eu-card-title"><span class="eu-step">3</span><Icon icon={stepIcons.ordinary} /> Ordinary</h2>
+      <p class="eu-help">One bold band across the field. {advanced ? 'A chief and a bordure can sit beside it.' : 'Or none: plenty of good arms have only charges.'}</p>
       <div class="grid">
         {#each ordinaryPresets.filter((p) => !advanced || (p.id !== 'chief' && p.id !== 'bordure')) as p (p.id)}
           {@render choice(advanced ? (arms.ordinary?.type ?? 'none') === p.id : ordinaryChoice === p.id, ordinaryThumbs[p.id], p.name, () => chooseOrdinary(p.id))}
@@ -431,7 +496,11 @@
       {/if}
     </div>
 
-    <div class="panel" role="tabpanel" id="panel-charges" aria-labelledby="tab-charges" hidden={step !== 'charges'}>
+    <div class="eu-card panel" role="tabpanel" id="panel-charges" aria-labelledby="tab-charges" hidden={step !== 'charges'}>
+      <h2 class="eu-card-title"><span class="eu-step">4</span><Icon icon={stepIcons.charges} /> Charges</h2>
+      <p class="eu-help">
+        What the shield carries: a star, a lion, an anchor. {advanced ? 'Charges can lie on the field, on the ordinary and on a chief.' : 'Advanced mode adds charges on the ordinary and on a chief, and lets you choose how several charges lie.'}
+      </p>
       <GroupEditor
         id="field-charges"
         title={arms.ordinary ? `Around the ${arms.ordinary.type}` : 'On the field'}
@@ -457,91 +526,114 @@
       {#if advanced && arms.chief}
         <GroupEditor id="chief-charges" title="On the chief" group={arms.onChief} counts={countsFor('chief')} arranged={false} {advanced} thumbs={chargeThumbs} onchange={(patch) => setGroup('chief', patch)} />
       {/if}
-      {#if !advanced}<p class="eu-help">Advanced mode adds charges on the ordinary and on a chief, and lets you choose how several charges lie.</p>{/if}
     </div>
 
-    <div class="rule" role="status">
-      <p class="verdict" class:broken={check.status === 'broken'}>
-        <Icon icon={check.status === 'broken' ? faTriangleExclamation : faCircleCheck} />
-        <span>{check.summary}</span>
-      </p>
-      {#if check.findings.length}
-        <ul class="findings">
-          {#each check.findings as finding (finding.layer)}
-            <li>
-              <span>{finding.text}</span>
-              <button type="button" class="eu-btn" data-click="pop" onclick={() => change(finding.fix.arms)}><Icon icon={faWandMagicSparkles} /> {finding.fix.label}</button>
-            </li>
-          {/each}
-        </ul>
-        {#if check.findings.length > 1}
-          <button type="button" class="eu-btn eu-btn--primary" data-click="pop" onclick={() => change(fixAll(arms))}><Icon icon={faWandMagicSparkles} /> Fix all {check.findings.length}</button>
+    <section class="eu-card" aria-labelledby="rule-title">
+      <h2 class="eu-card-title" id="rule-title"><Icon icon={faScaleBalanced} /> Rule of tincture</h2>
+      <div class="rule" role="status">
+        <p class="verdict" class:broken={check.status === 'broken'}>
+          <Line icon={check.status === 'broken' ? lineAlert : lineConfirmCircle} />
+          <span>{check.summary}</span>
+        </p>
+        {#if check.findings.length}
+          <ul class="findings">
+            {#each check.findings as finding (finding.layer)}
+              <li>
+                <span>{finding.text}</span>
+                <button type="button" class="eu-btn" data-click="pop" onclick={() => change(finding.fix.arms)}><Icon icon={faWandMagicSparkles} /> {finding.fix.label}</button>
+              </li>
+            {/each}
+          </ul>
+          {#if check.findings.length > 1}
+            <button type="button" class="eu-btn eu-btn--primary" data-click="pop" onclick={() => change(fixAll(arms))}><Icon icon={faWandMagicSparkles} /> Fix all {check.findings.length}</button>
+          {/if}
+          <p class="eu-help">The rule is advice, not a lock: arms that break it on purpose have a name, and a page in the <a href="/guide/tinctures/">guide</a>.</p>
         {/if}
-        <p class="eu-help">The rule is advice, not a lock: arms that break it on purpose have a name, and a page in the <a href="/guide/tinctures/">guide</a>.</p>
-      {/if}
-    </div>
+      </div>
+    </section>
   </form>
 
-  <section class="result" aria-labelledby="result-title">
-    <h2 id="result-title" class="eu-visually-hidden">Your arms</h2>
-    <img class="shield" src={shown} alt={description} width="600" height="720" />
+  <div class="result">
+    <section class="eu-card" aria-labelledby="result-title">
+      <h2 class="eu-card-title" id="result-title"><Icon icon={faShield} /> Your arms</h2>
+      <img class="shield" src={shown} alt={description} width="600" height="720" />
+      <p class="eu-muted said" aria-hidden="true">{description}</p>
 
-    <div class="words">
-      <p class="eu-kicker">Blazon</p>
+      <!-- The picture itself, to keep: beside the picture. -->
+      <div class="eu-row">
+        <span class="eu-help">Download as</span>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => download(svg, `${fileName}.svg`, 'image/svg+xml')}><Line icon={lineDownloadOutline} /> SVG</button>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/png')}><Line icon={lineDownloadOutline} /> PNG</button>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/webp')}><Line icon={lineDownloadOutline} /> WebP</button>
+        <label class="eu-field size">
+          <span class="eu-visually-hidden">Size of the PNG or WebP</span>
+          <select class="eu-select" bind:value={size}>
+            {#each widths as width (width)}<option value={String(width)}>{width} px wide</option>{/each}
+            {#each PICTURE_SIZES as shared (shared.id)}<option value={shared.id}>{shared.name}, {shared.width} × {shared.height}</option>{/each}
+          </select>
+        </label>
+      </div>
+      {#if credits.length}
+        <p class="eu-help">
+          {#each credits as credit (credit.title)}
+            The {credit.title.replace(/\.svg$/, '').toLowerCase()} is by {credit.author}, shared under {credit.licence}.{' '}
+          {/each}
+          Credit {credits[0]?.author} when you show your picture, and share it on the same terms. The SVG carries the credit already; a PNG or WebP can't, so it is yours to add.
+        </p>
+      {/if}
+    </section>
+
+    <section class="eu-card" aria-labelledby="blazon-title">
+      <h2 class="eu-card-title" id="blazon-title"><Icon icon={faFeatherPointed} /> Blazon</h2>
+      <p class="eu-help">The arms in the herald's own words, written as you build. Any herald could draw them again from this alone.</p>
       <p class="blazon" lang="en">{text}</p>
-      <p class="eu-muted" aria-hidden="true">{description}</p>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={copyBlazon}><Icon icon={faCopy} /> Copy blazon</button>
-    </div>
+      <div class="eu-row">
+        <button type="button" class="eu-btn" data-click="bounce" onclick={copyBlazon}><Line icon={copied ? lineConfirm : lineClipboard} /> Copy blazon</button>
+      </div>
 
-    <form class="typing" onsubmit={draw}>
-      <label class="eu-field">
-        <span class="eu-label">Or type a blazon</span>
-        <input class="eu-input eu-input--data" bind:value={typed} maxlength="600" autocomplete="off" spellcheck="false" placeholder={text} aria-describedby={problem ? 'blazon-error' : 'blazon-help'} aria-invalid={problem ? 'true' : undefined} />
-        {#if problem}
-          <span class="eu-error" id="blazon-error">{problem.message}</span>
-        {:else}
-          <span class="eu-help" id="blazon-help">For example: Gules, three lions passant guardant in pale Or. The <a href="/guide/blazon/">guide</a> explains the grammar.</span>
-        {/if}
-      </label>
-      <button type="submit" class="eu-btn" data-click="pop"><Icon icon={faPen} /> Draw it</button>
-    </form>
+      <form class="typing" onsubmit={draw}>
+        <label class="eu-field">
+          <span class="eu-label">Or type a blazon</span>
+          <input class="eu-input eu-input--data" bind:value={typed} maxlength="600" autocomplete="off" spellcheck="false" placeholder={text} aria-describedby={problem ? 'blazon-error' : 'blazon-help'} aria-invalid={problem ? 'true' : undefined} />
+          {#if problem}
+            <span class="eu-error" id="blazon-error">{problem.message}</span>
+          {:else}
+            <span class="eu-help" id="blazon-help">For example: Gules, three lions passant guardant in pale Or. The <a href="/guide/blazon/">guide</a> explains the grammar.</span>
+          {/if}
+        </label>
+        <button type="submit" class="eu-btn" data-click="pop"><Line icon={lineEdit} /> Draw it</button>
+      </form>
+    </section>
+  </div>
 
-    <ShareButtons
-      url={link}
-      {title}
-      text={`${text}. Made with ${siteName}.`}
-      description={() => `${text}. ${description}`}
-      picture={() => svgToPicture(svg, { width: 1080, height: 1296 })}
-      heading={name.trim() ? `Share the arms of ${name.trim()}` : 'Share your arms'}
-      said={{ link: 'Link copied: the arms are in it.' }}
-    />
-
-    <div class="eu-row">
-      <button type="button" class="eu-btn" data-click="bounce" onclick={() => download(svg, fileName('svg'), 'image/svg+xml')}><Icon icon={faDownload} /> SVG</button>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/png')}><Icon icon={faDownload} /> PNG</button>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/webp')}><Icon icon={faDownload} /> WebP</button>
-      <label class="eu-field size">
-        <span class="eu-visually-hidden">Size of the PNG or WebP</span>
-        <select class="eu-select" bind:value={size}>
-          {#each widths as width (width)}<option value={String(width)}>{width} px wide</option>{/each}
-          {#each PICTURE_SIZES as shared (shared.id)}<option value={shared.id}>{shared.name}, {shared.width} × {shared.height}</option>{/each}
-        </select>
-      </label>
-      <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(errors[0]?.message ?? "That file isn't a nation profile.")} />
-    </div>
-
-    {#if credits.length}
+  <!-- Two cards, as in Governmint: "Save & share" keeps the arms or passes them on; "Export"
+       hands them over as text, in the formats other places take. They lie across the foot of
+       the maker, under the building and the result both. -->
+  <div class="leave">
+    <section class="eu-card" aria-labelledby="share-title">
+      <h2 class="eu-card-title" id="share-title"><Icon icon={faShareNodes} /> Save &amp; share</h2>
+      <ShareButtons
+        url={link}
+        {title}
+        text={`${text}. Made with ${siteName}.`}
+        description={() => `${text}. ${description}`}
+        markdown={() => armsMarkdown(arms, told)}
+        picture={() => svgToPicture(svg, { width: 1080, height: 1296 })}
+        heading={name.trim() ? `Share the arms of ${name.trim()}` : 'Share your arms'}
+        said={{ link: 'Link copied: the arms are in it.' }}
+      >
+        <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(errors[0]?.message ?? "That file isn't a nation profile.")} />
+      </ShareButtons>
       <p class="eu-help">
-        {#each credits as credit (credit.title)}
-          The {credit.title.replace(/\.svg$/, '').toLowerCase()} is by {credit.author}, shared under {credit.licence}.{' '}
-        {/each}
-        Credit {credits[0]?.author} when you show your picture, and share it on the same terms. The SVG carries the credit already; a PNG or WebP can't, so it is yours to add.
+        The link holds the whole design, so it brings these arms back exactly. The profile file carries your nation from one Eurth tool to the next{saved ? '' : ' (give the arms a name on the Shield step to save one)'}. Nothing is kept in this browser.
       </p>
-    {/if}
-    <p class="eu-help">
-      The link holds the whole design. The profile file carries your nation from one Eurth tool to the next{saved ? '' : ' (give the arms a name on the Shield step to save one)'}; nothing is kept in this browser.
-    </p>
-  </section>
+    </section>
+
+    <section class="eu-card" aria-labelledby="export-title">
+      <h2 class="eu-card-title" id="export-title"><Icon icon={faFileExport} /> Export</h2>
+      <ExportPanel name={fileName} {formats} />
+    </section>
+  </div>
 </div>
 
 <style>
@@ -553,6 +645,8 @@
   }
 
   .controls {
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
   }
@@ -570,10 +664,7 @@
   }
 
   .panel {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-4);
-    min-width: 0;
   }
 
   .panel[hidden] {
@@ -605,9 +696,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--surface-raised);
   }
 
   .verdict {
@@ -646,6 +734,14 @@
     min-width: 0;
   }
 
+  .leave {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
   .shield {
     display: block;
     width: min(100%, 360px);
@@ -653,11 +749,7 @@
     margin: 0 auto;
   }
 
-  .words {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    align-items: center;
+  .said {
     text-align: center;
   }
 
@@ -689,6 +781,11 @@
     /* On a phone the result comes first: it is what the visitor came for. */
     .result {
       order: -1;
+    }
+
+    .leave {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
     }
 
     .typing {

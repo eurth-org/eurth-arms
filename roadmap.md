@@ -6,18 +6,25 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 ## Where to pick up
 
-**15 November 2026.** Arms is built and waiting for its door. Everything in the brief is done: the engine, the maker, the guide, the glossary, the templates, the profile section, the exports, the drop and the emu. All of the handbook's checks pass on this machine: `npm run check`, `npm run build`, `npm test` (187 tests, among them the handbook's own suites on the built site), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI on GitHub is green too, Lighthouse's marks included, and holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.** Astro 7 needs Node 22.23 or newer, and the default `node` on Stijn's machine is older: put a newer one first on the PATH. On 22 November Homebrew's Node 26 would not start (it wanted a `simdjson` library a Homebrew update had replaced; `brew upgrade node` should mend it), and `/opt/homebrew/opt/node@24/bin` built and tested Arms without trouble.
+**28 November 2026.** Arms is built, caught up with the handbook, and waiting for its door. The handbook moved from `@eurth/style` 1.1 to 1.11 after Arms was first finished, and asked for things Arms didn't have; on 28 November it was read again from the top and Arms was brought up to it (the section dated 28 November below says what changed). Everything in the brief is done, and all of the handbook's checks pass on this machine: `npm run check` (pages and components), `npm run build`, `npm test` (215 tests, among them the handbook's own suites on the built site, the "Adopted" checks included), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.**
+
+The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for).
+
+Astro 7 needs Node 22.23 or newer, and the default `node` on Stijn's machine is older: put a newer one first on the PATH. On 22 November Homebrew's Node 26 would not start (it wanted a `simdjson` library a Homebrew update had replaced; `brew upgrade node` should mend it), and `/opt/homebrew/opt/node@24/bin` builds and tests Arms without trouble.
 
 What a new session should know:
 
 - **The engine is in `src/arms/`** and has no browser or framework in it. `armsSvg(arms)` draws, `blazon(arms)` writes, `parseBlazon(text)` reads, `checkTincture(arms)` checks, `describeArms(arms)` describes, `compact`/`expand` are the link, `toSection`/`fromSection` the profile, `randomSimple`/`fromSimple` Simple mode and Random. The README has the full map.
-- **The lions and eagles are not ours.** On Stijn's word (14 November) they are heraldic art from Wikimedia Commons: Sodacan's lions (CC BY-SA 3.0) and two public-domain eagles, in fourteen attitudes. `art/commons/README.md` lists every file, author and licence; `NOTICE` says what is under which licence; `tools/beasts.py` converts them. This sets three jobs for the site, in Phase 2 below: the footer credit (`footerCredit` in `src/arms/credits.ts`), a notice beside the downloads when a design has a lion in it (`creditsFor(arms)`), and loading each beast's drawing only when it is needed (the fourteen drawings are about 450 KB of path data).
+- **The lions and eagles are not ours.** On Stijn's word (14 November) they are heraldic art from Wikimedia Commons: Sodacan's lions (CC BY-SA 3.0) and two public-domain eagles, in fourteen attitudes. `art/commons/README.md` lists every file, author and licence; `NOTICE` says what is under which licence; `tools/beasts.py` converts them. This sets three duties for the site, all met: the credit in the footer's "With thanks" on every page (`src/components/ArmsPage.astro`), a notice beside the downloads when a design has a lion in it (`creditsFor(arms)`), and loading each beast's drawing only when it is needed (the fourteen drawings are about 450 KB of path data).
 - **`npm run sheet`** writes a contact sheet of everything the engine draws to `sheet/` (not committed), for checking the drawing by eye.
+- **Every page is `src/components/ArmsPage.astro`** around its content: the suite's `Page` with the mark in front of the name and the lions' and eagles' lines of the footer's "With thanks". A new page starts from it, never from `Page` itself.
+- **The mark is `src/assets/mark.svg`:** a heater shield in eurth-blue carrying the Eurth yurt, on Stijn's word (28 November). `npm run images` makes the favicon, the home-screen icons and the sharing image from it.
+- **Pictures on written pages are `Shield.astro`,** which shows one of the figure files the build writes. It stops the build if asked for arms no guide page, glossary entry or template shows.
 - **The link format is frozen at version 1:** the order of the model's lists (shapes, lines, divisions, attitudes and so on) is part of it. Only ever add to their ends; a test holds them still.
 
 Waiting on others:
 
-- Nothing. @eurth/style 1.1.0 and @eurth/profile 1.0.0 are both released and installed. The profile's `arms` section already holds what the brief asks for; Arms adds one key of its own, `shape`, which the schema allows.
+- Nothing. @eurth/style 1.11.0 and @eurth/profile 1.0.1 are released and installed. The profile's `arms` section already holds what the brief asks for; Arms adds one key of its own, `shape`, which the schema allows.
 
 Answered by Stijn, or settled by the brief:
 
@@ -29,20 +36,35 @@ Answered by Stijn, or settled by the brief:
 
 ### Before the door (10 December 2026, 00:00 Europe/Brussels)
 
-- **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
+- **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the mark (a plain eurth-blue heater shield with the white yurt), and the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
+- **Close issue 1** of eurth-org/eurth-arms, which listed what `@eurth/style` 1.4 to 1.11 asked for: all eight points are done as of 28 November.
 - **On the evening of 9 December,** check that the Launch workflow has started by 22:45 UTC; if not, start it by hand. After the launch, delete `.github/workflows/launch.yml`.
 
 ### After launch
 
-- **A mark of its own** for the favicon and the home-screen icon (they are the Eurth yurt for now).
 - **Wide beasts drawn larger:** three lions passant in pale are sized by the circle each must fit, and could fill more of the shield's width.
 - **The full achievement:** helm, crest, mantling, supporters and a motto scroll around the shield.
 - **Hatching:** the arms in black and white with the engravers' lines and dots for each tincture, as a view and a download.
 - **Marshalling in the maker:** impale or quarter two finished arms.
 - **Cadency marks** as charges: the label, and the marks for younger sons.
 - **More of everything:** bend sinister, pall and the diminutives (bars, pallets, bendlets); lines nebuly, dovetailed and raguly; more attitudes (regardant, eagle close and volant) and more beasts from Wikimedia Commons (griffin, stag, boar, horse, dragon); more furs (ermines, erminois, pean, counter-vair); counterchanging.
-- **Wiki-ready output:** an IIWiki snippet with the blazon and a symbolism section to fill in.
+- **The picture in the wikitext:** the Export card writes an IIWiki section with the blazon, the parts and room for the symbolism; it could also name the picture's file, once the visitor has uploaded it.
 - **The link to Card,** once its door has opened.
+
+## 28 November 2026: caught up with the handbook (0.2.0)
+
+The handbook was read again from the top before launch. Between `@eurth/style` 1.1 and 1.11 it had gained a good deal, and Arms now has all of it.
+
+- **A mark of its own:** a heater shield in eurth-blue carrying the Eurth yurt, in place of the yurt on its blue disc. It stands in front of the name on every page, the 404 page too, and is the favicon, the home-screen icon and the mark on the sharing image. A test holds the yurt to the suite's own drawing, and the shield to the maker's own heater.
+- **The maker in sections:** the four steps are four cards under numbered headings with icons (Shield, Field, Ordinary, Charges), each with a line of help; the rule of tincture has a card of its own. The result side is built the same way: "Your arms" and "Blazon".
+- **Random that asks once:** the suite's `RandomButton`. It rolls straight away on untouched arms, and asks the first time there is something to lose. "Start again" turns red when it would clear something, and says so.
+- **"Save & share" and "Export":** two cards across the foot of the maker. The share row has Copy link, Share, Copy picture, Copy description, the new Copy Markdown, and the profile's Load and Save. Export hands the arms over as text: Markdown (for the forum), the blazon as plain text, wikitext for IIWiki (the blazon, the parts as a table, room for the symbolism) and JSON. Each ends with the link that brings the arms back, credits Sodacan where there is a lion, and writes a typed name literally, so it can never become markup.
+- **"Download as"** beside the picture: SVG, PNG and WebP. A browser that can't make WebP saves a PNG, and the file is now named for what it is.
+- **Written pages on the suite's parts:** the guide's front page, its eight parts, the glossary and the templates each open with the shared page head and a picture, and end by sending the reader on. The guide's text has "On this page" beside it and a tip that every picture opens in the maker; six figures now say "Does." or "Doesn't.". Glossary terms and templates are the suite's cards and tiles, and the glossary's pictures open in the maker too.
+- **Own lines in "With thanks":** the lions' and the eagles' makers and licences, and Flagwright, on every page.
+- **Animated icons** where something happens: downloads, Copy blazon (a tick for a moment), Draw it, and the rule's verdict, which draws itself again when it changes.
+- **Put right on the way:** a stray space after links in the guide's text and in the glossary's "See also", which newer builds had started to show; `npm run check` now checks the Svelte components as well as the pages, as the starter does, and the type errors it found in the maker are fixed.
+- **215 tests,** with the export formats, the mark and the footer's credit on every built page among them.
 
 ## 15 November 2026: built, and waiting for its door (0.1.0)
 

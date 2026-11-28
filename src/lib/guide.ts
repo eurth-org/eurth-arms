@@ -3,6 +3,10 @@
  * a small, fixed part of Markdown (headings, paragraphs, lists, bold, links, and fenced "arms"
  * blocks for figures), and this reads exactly that part into data the pages lay out. Nothing
  * here turns text into markup: a page built from it can only ever show text as text.
+ *
+ * A figure is one line in an "arms" block: its blazon, then a caption, then (if it isn't the
+ * usual heater) the shield, then "good" or "bad" where it is an example of either:
+ *   Azure, a bend gules | Colour on colour: the red bend sinks into the blue | bad
  */
 import type { Shape } from '../arms/model';
 
@@ -19,6 +23,8 @@ export interface FigureItem {
   blazon: string;
   caption: string;
   shape: Shape;
+  /** An example of doing it well or badly, where the figure is one. */
+  verdict?: 'good' | 'bad';
 }
 
 export type Block =
@@ -90,8 +96,10 @@ export function parseGuide(file: string, raw: string): GuidePage {
     } else if (line.startsWith('```arms')) {
       const items: FigureItem[] = [];
       for (i++; i < lines.length && !lines[i]!.startsWith('```'); i++) {
-        const [blazon = '', caption = '', shape = 'heater'] = lines[i]!.split('|').map((part) => part.trim());
-        if (blazon) items.push({ blazon, caption, shape: shape as Shape });
+        const [blazon = '', caption = '', ...more] = lines[i]!.split('|').map((part) => part.trim());
+        const verdict = more.find((part): part is 'good' | 'bad' => part === 'good' || part === 'bad');
+        const shape = (more.find((part) => part && part !== verdict) ?? 'heater') as Shape;
+        if (blazon) items.push({ blazon, caption, shape, ...(verdict ? { verdict } : {}) });
       }
       blocks.push({ type: 'figures', items });
     } else if (/^(- |\d+\. )/.test(line)) {

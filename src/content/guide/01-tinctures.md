@@ -67,10 +67,10 @@ Heraldry's best-known rule fits in one line: do not put a metal on a metal, or a
 This is the [rule of tincture](/glossary/#rule-of-tincture), and it exists for a practical reason. Arms were made to be recognised across a battlefield or a tournament ground, on a shield, a banner or a seal, by people who had seconds to tell friend from enemy. The metals are light and the colours are dark, so a metal against a colour always gives strong contrast. Red on blue turns to mud at fifty paces. Road signs keep to light on dark and dark on light for the same reason.
 
 ```arms
-Azure, a bend Or | Metal on colour: the gold bend carries across a field
-Azure, a bend gules | Colour on colour: the red bend sinks into the blue
-Or, a lion rampant gules | Colour on metal: Scotland's red lion on gold, shown here without its border
-Sable, a lion rampant gules | Colour on colour: the same lion, nearly lost
+Azure, a bend Or | Metal on colour: the gold bend carries across a field | good
+Azure, a bend gules | Colour on colour: the red bend sinks into the blue | bad
+Or, a lion rampant gules | Colour on metal: Scotland's red lion on gold, shown here without its border | good
+Sable, a lion rampant gules | Colour on colour: the same lion, nearly lost | bad
 ```
 
 The maker checks the rule as you work. When two layers clash it names them in words, with an icon beside them, and offers a fix in one click.

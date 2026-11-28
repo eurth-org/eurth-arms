@@ -4,8 +4,10 @@
  * A page then shows it as an ordinary image, which the browser can load when it scrolls into
  * view and keep for next time. Build time only.
  */
+import { encodeState } from '@eurth/style';
 import '../arms/beasts';
 import { describeArms } from '../arms/describe';
+import { compact } from '../arms/link';
 import type { Arms, Shape } from '../arms/model';
 import { parseBlazon } from '../arms/parse';
 import { armsSvg, HEIGHT, WIDTH } from '../arms/render';
@@ -35,6 +37,12 @@ export const figureSrc = (blazon: string, shape: Shape = 'heater'): string => `/
 
 /** What a figure's image says to someone who can't see it. */
 export const figureAlt = (blazon: string, shape: Shape = 'heater'): string => describeArms(figureArms(blazon, shape));
+
+/** The link that opens a figure's arms in the maker, made with the code the maker reads it with. */
+export function makerLink(blazon: string, shape: Shape = 'heater'): string {
+  const state = compact(figureArms(blazon, shape));
+  return Object.keys(state).length ? `/?d=${encodeState(state)}` : '/';
+}
 
 export const figureSvg = (blazon: string, shape: Shape = 'heater'): string => armsSvg(figureArms(blazon, shape));
 
