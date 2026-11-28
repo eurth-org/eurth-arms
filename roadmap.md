@@ -8,7 +8,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026.** Arms is built, caught up with the handbook, and waiting for its door. The handbook moved from `@eurth/style` 1.1 to 1.11 after Arms was first finished, and asked for things Arms didn't have; on 28 November it was read again from the top and Arms was brought up to it (the section dated 28 November below says what changed). Everything in the brief is done, and all of the handbook's checks pass on this machine: `npm run check` (pages and components), `npm run build`, `npm test` (215 tests, among them the handbook's own suites on the built site, the "Adopted" checks included), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.**
 
-The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for).
+The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for; it was closed on 28 November, with all eight points done).
 
 Astro 7 needs Node 22.23 or newer, and the default `node` on Stijn's machine is older: put a newer one first on the PATH. On 22 November Homebrew's Node 26 would not start (it wanted a `simdjson` library a Homebrew update had replaced; `brew upgrade node` should mend it), and `/opt/homebrew/opt/node@24/bin` builds and tests Arms without trouble.
 
@@ -37,7 +37,6 @@ Answered by Stijn, or settled by the brief:
 ### Before the door (10 December 2026, 00:00 Europe/Brussels)
 
 - **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the mark (a plain eurth-blue heater shield with the white yurt), and the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
-- **Close issue 1** of eurth-org/eurth-arms, which listed what `@eurth/style` 1.4 to 1.11 asked for: all eight points are done as of 28 November.
 - **On the evening of 9 December,** check that the Launch workflow has started by 22:45 UTC; if not, start it by hand. After the launch, delete `.github/workflows/launch.yml`.
 
 ### After launch
