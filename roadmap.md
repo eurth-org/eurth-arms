@@ -50,6 +50,14 @@ Answered by Stijn, or settled by the brief:
 - **The picture in the wikitext:** the Export card writes an IIWiki section with the blazon, the parts and room for the symbolism; it could also name the picture's file, once the visitor has uploaded it.
 - **The link to Card,** once its door has opened.
 
+## 2 December 2026: About, in Arms's own words
+
+`@eurth/style` 1.15 gave every page of every tool an About window: the About pill in the blue bar, the "?" button on the name's line and the ? key open it. The window is the suite's; what it says about Arms is Arms's own.
+
+- **What Arms does, in two paragraphs** (`about` in `eurth.config.mjs`): what you choose and what comes back, the rule of tincture and its fix, and where to begin. Until now the description written for search engines stood in.
+- **No shortcuts to list:** Arms listens for no key of its own. The arrow keys in the row of steps are that row's own keyboard operation, not shortcuts, so there is no `keys` and nothing for the window's single-key switch to turn off.
+- **`@eurth/style` 1.15.1 and `@eurth/profile` 1.1.1** installed, as the nightly run would.
+
 ## 28 November 2026: caught up with the handbook (0.2.0)
 
 The handbook was read again from the top before launch. Between `@eurth/style` 1.1 and 1.11 it had gained a good deal, and Arms now has all of it.

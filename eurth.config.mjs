@@ -13,6 +13,12 @@ export const site = defineSite({
   title: 'Arms: free online coat-of-arms maker for worldbuilders',
   description: 'A free online coat-of-arms maker that follows the rules of heraldry: build a shield, get its blazon, or type a blazon and watch it drawn. No account needed.',
   tagline: 'Coats of arms that follow the rules',
+  // For the About window that comes with every page (the About pill, the "?" button, the ? key):
+  // what Arms does, in its own words. Arms has no keyboard shortcuts of its own, so no `keys`.
+  about: [
+    'Pick a shield, a field, an ordinary and charges, give each its tincture, and Arms draws the coat of arms and writes its blazon in the herald’s own words. Type a blazon instead and it draws that, or tells you what it couldn’t read.',
+    'Arms checks the rule of tincture as you work: put a colour on a colour, or a metal on a metal, and it says where and offers a one-click fix. The rule is advice, not a lock. Start from a template or press Random, and switch to Advanced when four choices stop being enough.',
+  ],
   pages: [
     { href: '/', label: 'Maker' },
     { href: '/templates/', label: 'Templates' },
