@@ -34,6 +34,7 @@ Answered by Stijn, or settled by the brief:
 
 ## Next
 
+- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 8 December to noon on 10 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 ### Before the door (10 December 2026, 00:00 Europe/Brussels)
 
 - **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the mark (a plain eurth-blue heater shield with the white yurt), and the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
