@@ -79,9 +79,8 @@ python3 tools/beasts.py   # remakes src/arms/beasts/ from art/commons/
 
 The site runs as the `eurth-arms` Worker (static assets only) on the Cloudflare account that holds the eurth.org zone. The custom domain in `wrangler.jsonc` owns the `arms.eurth.org` DNS record, so the first deploy is what makes the site exist.
 
-- **Before the door** (10 December 2026, 00:00 Europe/Brussels): pushes to `main` are checked, built and tested by GitHub Actions (`.github/workflows/ci.yml`) and not deployed. Preview locally with `npm run preview`.
-- **The door:** `.github/workflows/launch.yml` starts at 22:30 UTC on 9 December, builds the site as it will be at the door's time, waits for the time in `LAUNCH_AT` and deploys. If it hasn't started by 22:45 UTC, start it by hand. Delete the file once the site is live.
-- **After:** every green push to `main` deploys, and `.github/workflows/nightly.yml` rebuilds each night so the menus gain each newly opened door and new releases of @eurth/style arrive.
+- **The door** opened on 10 December 2026 at 00:00 Europe/Brussels. Until then pushes to `main` were checked, built and tested but not deployed, and a launch workflow (deleted once the site was live) made the first deploy on the minute. The door's time is still in `LAUNCH_AT`, which the deploy step reads.
+- **Now:** every green push to `main` deploys (`.github/workflows/ci.yml`), and `.github/workflows/nightly.yml` rebuilds each night so the menus gain each newly opened door and new releases of @eurth/style arrive.
 
 Deploying uses the organisation's `CLOUDFLARE_API_TOKEN` secret; without it the deploy step is skipped with a warning.
 

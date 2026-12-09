@@ -8,7 +8,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026.** Arms is built, caught up with the handbook, and waiting for its door. The handbook moved from `@eurth/style` 1.1 to 1.11 after Arms was first finished, and asked for things Arms didn't have; on 28 November it was read again from the top and Arms was brought up to it (the section dated 28 November below says what changed). Everything in the brief is done, and all of the handbook's checks pass on this machine: `npm run check` (pages and components), `npm run build`, `npm test` (215 tests, among them the handbook's own suites on the built site, the "Adopted" checks included), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.**
 
-**10 December 2026.** Arms is live at arms.eurth.org: the door opened on time, at 00:00 in Brussels (23:00 UTC on the 9th). The shield now stays in view while you scroll (the section dated 9 December below); it was pushed ten minutes before the door, CI's deploy waited for the door, and it went live at 23:00:53 UTC, straight after the launch. All four pages answer. **Next: delete `.github/workflows/launch.yml`, and Stijn to look at the pinned shield in Safari and on a real phone, which were not tested.**
+**10 December 2026.** Arms is live at arms.eurth.org: the door opened on time, at 00:00 in Brussels (23:00 UTC on the 9th). The shield now stays in view while you scroll (the section dated 9 December below); it was pushed ten minutes before the door, CI's deploy waited for the door, and it went live at 23:00:53 UTC, straight after the launch. All four pages answer. The launch workflow was deleted once the site was live; CI deploys every green push to `main` and the nightly run rebuilds. **Next: Stijn to look at the pinned shield in Safari and on a real phone, which were not tested.**
 
 The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for; it was closed on 28 November, with all eight points done).
 
@@ -36,11 +36,9 @@ Answered by Stijn, or settled by the brief:
 
 ## Next
 
-- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 8 December to noon on 10 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
-### Before the door (10 December 2026, 00:00 Europe/Brussels)
+### Straight after the door
 
 - **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the mark (a plain eurth-blue heater shield with the white yurt), and the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
-- **Launched on time (10 December).** Still to do: delete `.github/workflows/launch.yml`; its last scheduled runs see the open door and stop without an error until noon on the 10th.
 - **The pinned shield in Safari and on a real phone:** it was tested in Chromium only, at eleven window sizes.
 
 ### After launch
@@ -53,6 +51,10 @@ Answered by Stijn, or settled by the brief:
 - **More of everything:** bend sinister, pall and the diminutives (bars, pallets, bendlets); lines nebuly, dovetailed and raguly; more attitudes (regardant, eagle close and volant) and more beasts from Wikimedia Commons (griffin, stag, boar, horse, dragon); more furs (ermines, erminois, pean, counter-vair); counterchanging.
 - **The picture in the wikitext:** the Export card writes an IIWiki section with the blazon, the parts and room for the symbolism; it could also name the picture's file, once the visitor has uploaded it.
 - **The link to Card,** once its door has opened.
+
+## 10 December 2026: the door opened
+
+Arms went live at arms.eurth.org at 00:00 Europe/Brussels, on the minute. From 5 December `launch.yml` was scheduled every half hour around the door, since GitHub starts scheduled runs hours late, and the suite's doorkeeper (`@eurth/style` 1.16.0) let the first run that arrived hold the door and open it on time. The file was deleted the same night, on Stijn's word; `LAUNCH_AT` stays, because CI's deploy step reads it.
 
 ## 9 December 2026: the shield stays in view
 
