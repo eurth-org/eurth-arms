@@ -8,7 +8,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026.** Arms is built, caught up with the handbook, and waiting for its door. The handbook moved from `@eurth/style` 1.1 to 1.11 after Arms was first finished, and asked for things Arms didn't have; on 28 November it was read again from the top and Arms was brought up to it (the section dated 28 November below says what changed). Everything in the brief is done, and all of the handbook's checks pass on this machine: `npm run check` (pages and components), `npm run build`, `npm test` (215 tests, among them the handbook's own suites on the built site, the "Adopted" checks included), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.**
 
-**9 December 2026, 22:30 UTC.** The shield now stays in view while you scroll (the section dated 9 December below). All five checks pass on this machine with it. It was finished half an hour before the door, after the Launch run had already built the site, so the door opens with the layout of 2 December; the pinned shield goes live with the first push to `main` after the door (CI deploys from then on).
+**10 December 2026.** Arms is live at arms.eurth.org: the door opened on time, at 00:00 in Brussels (23:00 UTC on the 9th). The shield now stays in view while you scroll (the section dated 9 December below); it was pushed ten minutes before the door, CI's deploy waited for the door, and it went live at 23:00:53 UTC, straight after the launch. All four pages answer. **Next: delete `.github/workflows/launch.yml`, and Stijn to look at the pinned shield in Safari and on a real phone, which were not tested.**
 
 The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for; it was closed on 28 November, with all eight points done).
 
@@ -40,7 +40,8 @@ Answered by Stijn, or settled by the brief:
 ### Before the door (10 December 2026, 00:00 Europe/Brussels)
 
 - **Stijn to look it over:** `npm run preview`, then http://localhost:8787. Above all the mark (a plain eurth-blue heater shield with the white yurt), and the three things assumed rather than asked: no Crest step, "Save profile" in place of "Add to country card", and invented template nations.
-- **On the evening of 9 December,** check that the Launch workflow has started by 22:45 UTC; if not, start it by hand. After the launch, delete `.github/workflows/launch.yml`.
+- **Launched on time (10 December).** Still to do: delete `.github/workflows/launch.yml`; its last scheduled runs see the open door and stop without an error until noon on the 10th.
+- **The pinned shield in Safari and on a real phone:** it was tested in Chromium only, at eleven window sizes.
 
 ### After launch
 
