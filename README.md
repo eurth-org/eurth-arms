@@ -37,7 +37,7 @@ Status: built, checked against the handbook of `@eurth/style` 1.11, and waiting 
 | The templates | `src/arms/templates.ts` |
 | Who drew what, for the footer | `src/arms/credits.ts` |
 | The guide (eight pages) and the glossary | `src/content/` |
-| The maker: modes, history, link, typing a blazon, downloads, profile | `src/ui/Maker.svelte` |
+| The maker: modes, history, link, the pinned shield, typing a blazon, downloads, profile | `src/ui/Maker.svelte` |
 | Its parts: tincture swatches, one group of charges | `src/ui/Swatches.svelte`, `src/ui/GroupEditor.svelte` |
 | Reading the guide's Markdown; the figure files | `src/lib/guide.ts`, `src/lib/figures.ts` |
 | Every page's frame: the mark, and the footer's own lines of thanks | `src/components/ArmsPage.astro` |

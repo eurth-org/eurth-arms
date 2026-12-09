@@ -8,6 +8,8 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026.** Arms is built, caught up with the handbook, and waiting for its door. The handbook moved from `@eurth/style` 1.1 to 1.11 after Arms was first finished, and asked for things Arms didn't have; on 28 November it was read again from the top and Arms was brought up to it (the section dated 28 November below says what changed). Everything in the brief is done, and all of the handbook's checks pass on this machine: `npm run check` (pages and components), `npm run build`, `npm test` (215 tests, among them the handbook's own suites on the built site, the "Adopted" checks included), `npm run axe` (13 pages, both themes, no findings) and `npm run smoke`. CI holds the deploy back until the door. The launch workflow is set for 22:30 UTC on 9 December and waits for `LAUNCH_AT`. **Next: the short list under "Before the door" below.**
 
+**9 December 2026, 22:30 UTC.** The shield now stays in view while you scroll (the section dated 9 December below). All five checks pass on this machine with it. It was finished half an hour before the door, after the Launch run had already built the site, so the door opens with the layout of 2 December; the pinned shield goes live with the first push to `main` after the door (CI deploys from then on).
+
 The handbook keeps moving: `@eurth/style` arrives by itself on the nightly run, and from 1.11.0 its tests can turn CI red without Arms changing. Before saying Arms is ready, run `npm ci`, read `node_modules/@eurth/style/HANDBOOK.md` and that package's `roadmap.md` again, and look at the open issues of eurth-org/eurth-arms (issue 1 listed what 1.4 to 1.11 asked for; it was closed on 28 November, with all eight points done).
 
 Astro 7 needs Node 22.23 or newer, and the default `node` on Stijn's machine is older: put a newer one first on the PATH. On 22 November Homebrew's Node 26 would not start (it wanted a `simdjson` library a Homebrew update had replaced; `brew upgrade node` should mend it), and `/opt/homebrew/opt/node@24/bin` builds and tests Arms without trouble.
@@ -50,6 +52,16 @@ Answered by Stijn, or settled by the brief:
 - **More of everything:** bend sinister, pall and the diminutives (bars, pallets, bendlets); lines nebuly, dovetailed and raguly; more attitudes (regardant, eagle close and volant) and more beasts from Wikimedia Commons (griffin, stag, boar, horse, dragon); more furs (ermines, erminois, pean, counter-vair); counterchanging.
 - **The picture in the wikitext:** the Export card writes an IIWiki section with the blazon, the parts and room for the symbolism; it could also name the picture's file, once the visitor has uploaded it.
 - **The link to Card,** once its door has opened.
+
+## 9 December 2026: the shield stays in view
+
+On Stijn's word, an hour before the door: the preview should stay visible while you scroll, on desktop and on a phone, as Flagwright's flag does.
+
+- **The shield is pinned while you build.** On a wide screen (over 900px, and at least 640px tall) the right-hand column (the "Your arms" card and its downloads) sticks under the suite's pinned name line. The shield takes the height the window has left after the rest of the column, which is measured, so the column fits the window whatever the blazon's length; if even a 120px shield leaves it too tall, the column scrolls by itself. On a phone, a narrow window or a short one there is one column: the shield comes first and stays pinned above the steps, small, with its blazon beside it. Jumps and keyboard focus land below it (`scroll-padding-top` follows the card's real height).
+- **A pinned grid item is held by its whole grid, not by its own cell.** The first try had the pinned column and the "Save & share" and "Export" cards in one grid, and the column slid over those cards at the end of the scroll (Stijn caught it). So the steps and the arms have a grid to themselves (`.work`), and the two cards follow it. To check a change here, scroll the whole page at several window sizes with a long blazon that has a lion in it, and look for any card over another: one screenshot at the top proves nothing.
+- **The blazon is written on the shield's card,** so it changes in view as you build. The Blazon card (Copy blazon, "Or type a blazon") moved to the left column under the rule of tincture: everything that changes the arms is on the left, and the arms are on the right the whole way down.
+- **A link on the shield's card says whether the rule of tincture is kept,** with a word and an icon, and jumps to the rule's card and its fixes. It is what Flagwright's score beside the flag is.
+- Where it lives: the markup and the styles at the foot of `src/ui/Maker.svelte` (`.work`, `.result`, `.stage`, `.picture`; the `@media` blocks say which layout is which).
 
 ## 2 December 2026: About, in Arms's own words
 

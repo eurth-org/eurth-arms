@@ -12,6 +12,9 @@
    *   - The signature touch: a newly placed charge settles onto the shield with a small drop.
    *   - The four steps are four cards, each under its numbered heading, one open at a time; the
    *     rule of tincture has a card of its own under them.
+   *   - The shield stays in view while you build, as the flag does in Flagwright: beside the
+   *     steps on a wide screen, and pinned above them, small, on a phone. The blazon is written
+   *     on the same card, and a link there says whether the rule of tincture is kept.
    *   - The result leaves in two cards, as in Governmint: "Save & share" (the share row and the
    *     profile file) and "Export" (the arms as text, Markdown first). The picture's own
    *     downloads sit with the picture.
@@ -47,7 +50,7 @@
   import RandomButton from '@eurth/style/components/RandomButton.svelte';
   import ShareButtons from '@eurth/style/components/ShareButtons.svelte';
   import { lineAlert, lineClipboard, lineConfirm, lineConfirmCircle, lineDownloadOutline, lineEdit } from '@eurth/style/line';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { loadBeast } from '../arms/beasts/lazy';
   import { blazon } from '../arms/blazon';
   import { checkTincture, fixAll, type Layer } from '../arms/check';
@@ -109,6 +112,23 @@
   let past = $state.raw<Arms[]>([]);
   let future = $state.raw<Arms[]>([]);
   let size = $state('1280');
+  /** How tall the pinned shield card is: on a small screen, jumps and focus land below it. */
+  let stageHeight = $state(0);
+  /** On a wide screen, how much of the pinned column is not the shield: its headings, words and
+   *  downloads. The shield takes the height the window has left, so the column always fits. */
+  let pictureHeight = $state(0);
+  let shieldHeight = $state(0);
+  let around = $state(0);
+  $effect(() => {
+    // The two cards and the 16px between them (--space-4), measured each by itself: the column
+    // may be cut to the window's height, and then its own height says nothing.
+    const now = stageHeight && pictureHeight && shieldHeight ? stageHeight + pictureHeight + 16 - shieldHeight : 0;
+    // Only on a real change: a pixel of rounding must not set the two measuring each other.
+    if (Math.abs(now - untrack(() => around)) > 2) around = now;
+  });
+  $effect(() => {
+    document.documentElement.style.setProperty('--arms-stage', `${stageHeight}px`);
+  });
 
   const uri = (svg: string): string => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
@@ -404,6 +424,9 @@
 {/snippet}
 
 <div class="maker">
+  <!-- The work: the steps and the arms, side by side. The pinned shield stays inside this box,
+       so it can never lie over the cards that follow it. -->
+  <div class="work">
   <form class="controls" onsubmit={(e) => e.preventDefault()}>
     <div class="eu-row">
       <RandomButton onrandom={() => change(randomArms(), ['field', 'ordinary', 'chief'])} guard={changed} what="coat of arms" tip="Random arms that keep the rule of tincture" />
@@ -553,12 +576,47 @@
     </section>
   </form>
 
-  <div class="result">
-    <section class="eu-card" aria-labelledby="result-title">
-      <h2 class="eu-card-title" id="result-title"><Icon icon={faShield} /> Your arms</h2>
-      <img class="shield" src={shown} alt={description} width="600" height="720" />
-      <p class="eu-muted said" aria-hidden="true">{description}</p>
+  <section class="eu-card typed" aria-labelledby="blazon-title">
+    <h2 class="eu-card-title" id="blazon-title"><Icon icon={faFeatherPointed} /> Blazon</h2>
+    <p class="eu-help">The line in italics with your shield is its blazon: the arms in the herald's own words, written as you build. Any herald could draw them again from it alone.</p>
+    <div class="eu-row">
+      <button type="button" class="eu-btn" data-click="bounce" onclick={copyBlazon}><Line icon={copied ? lineConfirm : lineClipboard} /> Copy blazon</button>
+    </div>
 
+    <form class="typing" onsubmit={draw}>
+      <label class="eu-field">
+        <span class="eu-label">Or type a blazon</span>
+        <input class="eu-input eu-input--data" bind:value={typed} maxlength="600" autocomplete="off" spellcheck="false" placeholder={text} aria-describedby={problem ? 'blazon-error' : 'blazon-help'} aria-invalid={problem ? 'true' : undefined} />
+        {#if problem}
+          <span class="eu-error" id="blazon-error">{problem.message}</span>
+        {:else}
+          <span class="eu-help" id="blazon-help">For example: Gules, three lions passant guardant in pale Or. The <a href="/guide/blazon/">guide</a> explains the grammar.</span>
+        {/if}
+      </label>
+      <button type="submit" class="eu-btn" data-click="pop"><Line icon={lineEdit} /> Draw it</button>
+    </form>
+  </section>
+
+  <!-- The shield stays in view while the visitor builds (the stage), with its blazon and a word
+       on the rule of tincture. Its downloads sit with it: in the same pinned column on a wide
+       screen, after the steps on a phone, where only the stage is pinned. -->
+  <div class="result" style:--arms-around={around ? `${around}px` : null}>
+    <section class="eu-card stage" aria-labelledby="result-title" bind:clientHeight={stageHeight}>
+      <div class="stage-head">
+        <h2 class="eu-card-title" id="result-title"><Icon icon={faShield} /> Your arms</h2>
+        <a class="eu-btn" href="#rule-title">
+          <Line icon={check.status === 'broken' ? lineAlert : lineConfirmCircle} />
+          {check.status === 'broken' ? 'Tincture rule broken' : 'Tincture rule kept'}
+        </a>
+      </div>
+      <img class="shield" src={shown} alt={description} width="600" height="720" bind:clientHeight={shieldHeight} />
+      <div class="words">
+        <p class="blazon" lang="en">{text}</p>
+        <p class="eu-muted said" aria-hidden="true">{description}</p>
+      </div>
+    </section>
+
+    <div class="eu-card picture" bind:clientHeight={pictureHeight}>
       <!-- The picture itself, to keep: beside the picture. -->
       <div class="eu-row">
         <span class="eu-help">Download as</span>
@@ -581,34 +639,14 @@
           Credit {credits[0]?.author} when you show your picture, and share it on the same terms. The SVG carries the credit already; a PNG or WebP can't, so it is yours to add.
         </p>
       {/if}
-    </section>
-
-    <section class="eu-card" aria-labelledby="blazon-title">
-      <h2 class="eu-card-title" id="blazon-title"><Icon icon={faFeatherPointed} /> Blazon</h2>
-      <p class="eu-help">The arms in the herald's own words, written as you build. Any herald could draw them again from this alone.</p>
-      <p class="blazon" lang="en">{text}</p>
-      <div class="eu-row">
-        <button type="button" class="eu-btn" data-click="bounce" onclick={copyBlazon}><Line icon={copied ? lineConfirm : lineClipboard} /> Copy blazon</button>
-      </div>
-
-      <form class="typing" onsubmit={draw}>
-        <label class="eu-field">
-          <span class="eu-label">Or type a blazon</span>
-          <input class="eu-input eu-input--data" bind:value={typed} maxlength="600" autocomplete="off" spellcheck="false" placeholder={text} aria-describedby={problem ? 'blazon-error' : 'blazon-help'} aria-invalid={problem ? 'true' : undefined} />
-          {#if problem}
-            <span class="eu-error" id="blazon-error">{problem.message}</span>
-          {:else}
-            <span class="eu-help" id="blazon-help">For example: Gules, three lions passant guardant in pale Or. The <a href="/guide/blazon/">guide</a> explains the grammar.</span>
-          {/if}
-        </label>
-        <button type="submit" class="eu-btn" data-click="pop"><Line icon={lineEdit} /> Draw it</button>
-      </form>
-    </section>
+    </div>
+  </div>
   </div>
 
   <!-- Two cards, as in Governmint: "Save & share" keeps the arms or passes them on; "Export"
        hands them over as text, in the formats other places take. They lie across the foot of
-       the maker, under the building and the result both. -->
+       the maker, under the building and the result both, and outside the box the shield is
+       pinned in. -->
   <div class="leave">
     <section class="eu-card" aria-labelledby="share-title">
       <h2 class="eu-card-title" id="share-title"><Icon icon={faShareNodes} /> Save &amp; share</h2>
@@ -637,11 +675,26 @@
 </div>
 
 <style>
+  /* Two columns on a wide screen: what changes the arms on the left (the steps, the rule of
+     tincture, a typed blazon), the arms themselves on the right, in view the whole way down. */
   .maker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    display: flex;
+    flex-direction: column;
     gap: var(--space-6);
+  }
+
+  /* A pinned grid item is held by its whole grid, not by its own cell: so this grid holds
+     only the steps and the arms, and what follows them is outside it. */
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
     align-items: start;
+  }
+
+  .controls,
+  .typed {
+    grid-column: 1;
   }
 
   .controls {
@@ -728,6 +781,8 @@
   }
 
   .result {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -737,25 +792,72 @@
   .leave {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-column: 1 / -1;
     gap: var(--space-6);
     align-items: start;
   }
 
-  .shield {
-    display: block;
-    width: min(100%, 360px);
-    height: auto;
-    margin: 0 auto;
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .said {
+  /* As tall as the window can spare: its height, less the suite's pinned line, the space
+     above and below the column, and the rest of the column (--arms-around, measured; about
+     27rem before that). So the pinned column fits the window, whatever the blazon's length.
+     A height of its own, not one worked out by the layout: nothing here can overflow its card. */
+  .shield {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: clamp(120px, calc(100vh - var(--eu-sticky-top, 0px) - 2 * var(--space-4) - var(--arms-around, 27rem)), 420px);
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     text-align: center;
   }
 
   .blazon {
-    font: var(--type-title);
+    font: var(--type-subtitle);
     font-style: italic;
+  }
+
+  .picture {
+    padding: var(--space-4);
+  }
+
+  /* A wide screen with room to stand: the arms and their downloads stay beside the steps.
+     The column keeps its natural height, so it can never lie over the cards below it.
+     (@eurth/style sets --eu-sticky-top for its pinned name line; 0 without it.) */
+  @media (min-width: 901px) and (min-height: 640px) {
+    /* The last resort, for a very long blazon in a short window, where even the smallest
+       shield leaves the column taller than the window: the column scrolls by itself, so its
+       downloads can still be reached while it is pinned. */
+    .result {
+      position: sticky;
+      top: calc(var(--eu-sticky-top, 0px) + var(--space-4));
+      max-height: calc(100vh - var(--eu-sticky-top, 0px) - 2 * var(--space-4));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .stage,
+    .picture {
+      flex: none;
+    }
+  }
+
+  @media (min-width: 901px) and (min-height: 640px) and (max-height: 859px) {
+    .said {
+      display: none;
+    }
   }
 
   .typing {
@@ -773,14 +875,76 @@
     min-width: 0;
   }
 
-  @media (max-width: 800px) {
+  /* A phone, a narrow window, or one under 640px tall: one column, and the shield comes first
+     and stays pinned above the steps, small, with its blazon beside it. Its ring of page
+     colour hides what scrolls past in the gap above. Jumps and focus land below it. */
+  @media (max-width: 900px), (max-height: 639px) {
+    :global(html:has(.maker)) {
+      scroll-padding-top: calc(var(--eu-sticky-top, 0px) + var(--arms-stage, 0px) + var(--space-6));
+    }
+
     .maker {
+      gap: var(--space-4);
+    }
+
+    .work {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* On a phone the result comes first: it is what the visitor came for. */
     .result {
+      display: contents;
+    }
+
+    .stage {
       order: -1;
+      position: sticky;
+      top: calc(var(--eu-sticky-top, 0px) + var(--space-2));
+      z-index: 3;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'shield words'
+        'shield head';
+      gap: var(--space-2) var(--space-3);
+      align-items: center;
+      padding: var(--space-3);
+      box-shadow: 0 0 0 var(--space-2) var(--surface);
+    }
+
+    .stage .shield {
+      grid-area: shield;
+      height: clamp(104px, 20vh, 180px);
+      margin: 0;
+    }
+
+    .words {
+      grid-area: words;
+      align-self: end;
+      text-align: left;
+    }
+
+    .blazon {
+      font: var(--type-body);
+      font-style: italic;
+    }
+
+    .said {
+      display: none;
+    }
+
+    .stage-head {
+      grid-area: head;
+      align-self: start;
+    }
+
+    /* Still the card's heading for a screen reader; the shield says the rest to the eye. */
+    .stage-head h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     .leave {
